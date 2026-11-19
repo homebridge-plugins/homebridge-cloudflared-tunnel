@@ -1,3 +1,9 @@
+## v2.1.8 (Pending Release)
+
+### Changed
+
+- chore(deps): dependency updates
+
 ## v2.1.7 (2026-11-14)
 
 ### Changed
