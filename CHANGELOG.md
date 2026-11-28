@@ -3,6 +3,7 @@
 ### Changed
 
 - chore(deps): dependency updates
+- fix(build): list the node.js types in tsconfig, a dependency stopped loading them
 
 ## v2.1.7 (2026-11-14)
 
