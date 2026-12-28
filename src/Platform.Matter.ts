@@ -136,4 +136,9 @@ export class CloudflaredTunnelMatterPlatform extends CloudflaredTunnelPlatform {
   override configureAccessory(accessory: PlatformAccessory): void {
     super.configureAccessory(accessory)
   }
+
+  /** Nothing to do: registering the sensor again takes over the restored one. */
+  override configureMatterAccessory(accessory: MatterAccessory): void {
+    this.log.debug(`Loading cached Matter accessory: ${accessory.displayName}`)
+  }
 }

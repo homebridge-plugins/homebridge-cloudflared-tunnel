@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import registerPlatform from './index.js'
 import { CloudflaredTunnelMatterPlatform } from './Platform.Matter.js'
 
 const tunnelStart = vi.hoisted(() => vi.fn())
@@ -158,5 +159,66 @@ describe('the matter platform with a homekit sensor from before', () => {
     expect(log.warn).toHaveBeenCalledTimes(1)
     expect(log.error).not.toHaveBeenCalled()
     expect(tunnelStart).toHaveBeenCalledTimes(1)
+  })
+})
+
+/**
+ * Homebridge looks for these methods on the class it is given. That is the proxy,
+ * which did not have them - so at every start Homebridge took the saved sensor for
+ * one without a plugin, and removed it with its room, name and automations.
+ */
+describe('sensors that homebridge restores from its cache', () => {
+  async function restart(enableMatter: boolean) {
+    const { api, launch } = makeApi({
+      register: async () => {},
+      state: () => ({ occupancy: {} }),
+    })
+    api.isMatterAvailable = () => true
+    api.isMatterEnabled = () => true
+    let Platform: any
+    api.registerPlatform = (_plugin: string, _name: string, ctor: unknown) => {
+      Platform = ctor
+    }
+    registerPlatform(api)
+    const platform = new Platform(makeLog(), { ...config, enableMatter }, api)
+    return { api, launch, platform }
+  }
+
+  it.each([
+    ['homekit', false],
+    ['matter', true],
+  ])('reach the platform in %s mode', async (_name, enableMatter) => {
+    const { platform } = await restart(enableMatter)
+
+    // how Homebridge tells a platform that keeps cached accessories
+    expect('configureAccessory' in platform).toBe(true)
+    expect('configureMatterAccessory' in platform).toBe(true)
+  })
+
+  it('uses the restored homekit sensor, instead of a new one', async () => {
+    const { api, launch, platform } = await restart(false)
+    platform.configureAccessory(new FakeAccessory('Cloudflared Tunnel Status', UUID))
+    await launch()
+
+    expect(api.registerPlatformAccessories).not.toHaveBeenCalled()
+    expect(api.unregisterPlatformAccessories).not.toHaveBeenCalled()
+  })
+
+  it('keeps the restored matter sensor, and registers it again', async () => {
+    const { api, launch, platform } = await restart(true)
+    platform.configureMatterAccessory({ UUID, displayName: 'Cloudflared Tunnel Status' })
+    await launch()
+
+    expect(api.matter.unregisterPlatformAccessories).not.toHaveBeenCalled()
+    expect(api.matter.registerPlatformAccessories).toHaveBeenCalledTimes(1)
+  })
+
+  it('removes the restored matter sensor when matter is turned off in the plugin', async () => {
+    const { api, launch, platform } = await restart(false)
+    platform.configureMatterAccessory({ UUID, displayName: 'Cloudflared Tunnel Status' })
+    await launch()
+
+    expect(api.matter.unregisterPlatformAccessories).toHaveBeenCalledTimes(1)
+    expect(api.registerPlatformAccessories).toHaveBeenCalledTimes(1)
   })
 })

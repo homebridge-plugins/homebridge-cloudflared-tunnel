@@ -2,7 +2,7 @@
  *
  * Platform.HAP.ts: @homebridge-plugins/homebridge-cloudflared-tunnel.
  */
-import type { API, DynamicPlatformPlugin, HAP, Logging, PlatformAccessory } from 'homebridge'
+import type { API, DynamicPlatformPlugin, HAP, Logging, MatterAccessory, PlatformAccessory } from 'homebridge'
 import type { TunnelOptions } from 'untun'
 
 import type { CloudflaredTunnelPlatformConfig } from './settings.js'
@@ -214,6 +214,20 @@ export class CloudflaredTunnelPlatform implements DynamicPlatformPlugin {
       this.tunnelAccessory = accessory
       this.configureTunnelAccessory(accessory)
     }
+  }
+
+  /**
+   * Homebridge restores its cached Matter accessories by itself. One that is still
+   * there in HomeKit mode is from before Matter was turned off in this plugin.
+   */
+  configureMatterAccessory(accessory: MatterAccessory): void {
+    this.api.on('didFinishLaunching', async () => {
+      try {
+        await this.api.matter?.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory])
+      } catch (e: any) {
+        await this.warnLog(`Could not remove the old tunnel status sensor from Matter: ${e.message}`)
+      }
+    })
   }
 
   /**

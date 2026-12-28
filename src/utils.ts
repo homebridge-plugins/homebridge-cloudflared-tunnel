@@ -2,7 +2,7 @@
  *
  * utils.ts: @homebridge-plugins/homebridge-cloudflared-tunnel.
  */
-import type { API, Logging, PlatformConfig } from 'homebridge'
+import type { API, Logging, MatterAccessory, PlatformAccessory, PlatformConfig } from 'homebridge'
 
 /** Constructor type matching the Homebridge platform constructor signature. */
 type PlatformConstructor = new (log: Logging, config: PlatformConfig, api: API) => any
@@ -26,7 +26,9 @@ function isMatterRuntimeReady(api: API): boolean {
 /**
  * Creates a proxy class that instantiates the correct platform implementation
  * (HAP or Matter) at runtime, based on the plugin configuration and Homebridge
- * Matter availability.
+ * Matter availability. The proxy passes on `configureAccessory` and
+ * `configureMatterAccessory`: Homebridge looks for them on this class, and
+ * without them it removes the cached accessories at every start.
  *
  * @param HAPPlatform - The HAP platform class constructor.
  * @param MatterPlatform - The Matter platform class constructor.
@@ -69,6 +71,14 @@ export function createPlatformProxy(HAPPlatform: PlatformConstructor, MatterPlat
 
       // Fallback to HAP
       this.impl = new HAPPlatform(log, config, api)
+    }
+
+    configureAccessory(accessory: PlatformAccessory): void {
+      this.impl.configureAccessory(accessory)
+    }
+
+    configureMatterAccessory(accessory: MatterAccessory): void {
+      this.impl.configureMatterAccessory(accessory)
     }
   } as unknown as PlatformConstructor
 }
