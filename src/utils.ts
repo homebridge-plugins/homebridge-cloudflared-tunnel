@@ -10,13 +10,17 @@ type PlatformConstructor = new (log: Logging, config: PlatformConfig, api: API) 
 interface MatterApiShape {
   isMatterAvailable?: () => boolean
   isMatterEnabled?: () => boolean
+  isMatterExternalsOnly?: () => boolean
 }
 
 function isMatterRuntimeReady(api: API): boolean {
   const matterApi = api as API & MatterApiShape
   const matterAvailable = matterApi.isMatterAvailable?.() === true
   const matterEnabled = matterApi.isMatterEnabled?.() === true
-  return matterAvailable && matterEnabled
+  // Homebridge 2.5+ can have Matter on for external accessories only. It then
+  // drops bridged ones, as ours is, without an error.
+  const externalsOnly = matterApi.isMatterExternalsOnly?.() === true
+  return matterAvailable && matterEnabled && !externalsOnly
 }
 
 /**

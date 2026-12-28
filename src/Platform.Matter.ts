@@ -81,9 +81,32 @@ export class CloudflaredTunnelMatterPlatform extends CloudflaredTunnelPlatform {
       },
     }
 
-    await this.api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [matterAccessory])
+    // Matter can be on and still not work, for example when its server could not
+    // start. That must not stop the tunnel, and a HomeKit sensor from before stays
+    // in use then: once removed, its room and automations are gone.
+    try {
+      await this.api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [matterAccessory])
+      if (!(await this.isOnMatter())) {
+        throw new Error('Homebridge did not add it')
+      }
+    } catch (e: any) {
+      await this.warnLog(`Could not add the tunnel status sensor to Matter: ${e.message}`)
+      return
+    }
     this.matterTunnelAccessoryRegistered = true
+    this.unregisterTunnelAccessoryIfPresent()
     await this.debugLog(`Registered Matter accessory: ${matterAccessory.displayName}`)
+  }
+
+  /** Reads the sensor back. Older Homebridge versions finish a moment after the call. */
+  private async isOnMatter(): Promise<boolean> {
+    for (let i = 0; i < 10; i++) {
+      if (await this.api.matter!.getAccessoryState(this.tunnelAccessoryUUID, 'occupancySensing')) {
+        return true
+      }
+      await new Promise(resolve => setTimeout(resolve, 500))
+    }
+    return false
   }
 
   protected override async onTunnelStatusChanged(running: boolean): Promise<void> {

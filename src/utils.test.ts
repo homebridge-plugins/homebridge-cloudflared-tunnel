@@ -52,6 +52,20 @@ describe('createPlatformProxy', () => {
     expect(HAPPlatform).not.toHaveBeenCalled()
   })
 
+  it('should fall back to HAPPlatform when Matter is on for external accessories only', () => {
+    const HAPPlatform = vi.fn()
+    const MatterPlatform = vi.fn()
+    const ProxyCtor = createPlatformProxy(HAPPlatform as any, MatterPlatform as any)
+    const api = Object.assign(makeApi(true, true), {
+      isMatterExternalsOnly: () => true,
+    })
+
+    void new ProxyCtor(makeLog(), makeConfig(), api)
+
+    expect(HAPPlatform).toHaveBeenCalledOnce()
+    expect(MatterPlatform).not.toHaveBeenCalled()
+  })
+
   it('should default enableMatter to true and use Matter when available', () => {
     const HAPPlatform = vi.fn()
     const MatterPlatform = vi.fn()

@@ -3,6 +3,7 @@
 ### Changed
 
 - docs: use the new certified by homebridge badge in the readme
+- fix(matter): start the tunnel, and keep the homekit sensor, when matter can not publish the sensor
 
 ## v2.1.8 (2026-12-27)
 

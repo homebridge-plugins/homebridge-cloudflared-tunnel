@@ -141,7 +141,6 @@ export class CloudflaredTunnelPlatform implements DynamicPlatformPlugin {
 
   protected async setupTunnelAccessory(): Promise<void> {
     if (!this.shouldPublishHapTunnelAccessory()) {
-      this.unregisterTunnelAccessoryIfPresent()
       return
     }
 
