@@ -1,4 +1,4 @@
-## v2.1.9 (Pending Release)
+## v2.1.9 (2026-12-29)
 
 ### Changed
 
