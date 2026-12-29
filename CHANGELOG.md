@@ -5,6 +5,7 @@
 - docs: use the new certified by homebridge badge in the readme
 - fix(matter): start the tunnel, and keep the homekit sensor, when matter can not publish the sensor
 - fix: keep the tunnel status sensor, its room and its automations, after a restart
+- chore(deps): dependency updates
 
 ## v2.1.8 (2026-12-27)
 
