@@ -1,3 +1,9 @@
+## v2.1.10 (Pending Release)
+
+### Changed
+
+- chore(deps): update the antfu eslint config to v11
+
 ## v2.1.9 (2026-12-29)
 
 ### Changed
