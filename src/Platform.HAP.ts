@@ -237,6 +237,11 @@ export class CloudflaredTunnelPlatform implements DynamicPlatformPlugin {
     if (!this.config.url && (!this.config.protocol && !this.config.hostname && !this.config.port) && (!this.config.domain && !this.config.token)) {
       throw new Error('Missing required config: url or {protocol}://{hostname}:{port}, please check your config.json')
     }
+    // cloudflared only uses the scheme, the host and the port, and ignores a login.
+    // It does print the whole address, and so does untun, so never pass a login on.
+    if (this.config.url) {
+      this.config.url = this.config.url.replace(/^([a-z]+:\/\/)[^/?#]*@/i, '$1')
+    }
     if (this.config.url && this.config.hostname) {
       throw new Error('Cannot have both url and hostname in config. Please remove one.')
     }

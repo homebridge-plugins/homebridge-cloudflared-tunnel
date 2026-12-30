@@ -3,6 +3,7 @@
 ### Changed
 
 - chore(deps): update the antfu eslint config to v11
+- fix: never write a login in the address of the tunnel to the log
 
 ## v2.1.9 (2026-12-29)
 
