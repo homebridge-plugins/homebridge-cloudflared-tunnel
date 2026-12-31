@@ -1,9 +1,10 @@
-## v2.1.11 (Pending Release)
+## v2.2.0 (Pending Release)
 
 ### Changed
 
 - fix(ui): show the same logo on the settings page as in the readme
 - chore(github): let Dependabot check for updates once a month, with small updates together
+- feat(ui): use the shared settings page of the homebridge plugins
 
 ## v2.1.10 (2026-12-30)
 
