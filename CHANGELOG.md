@@ -3,6 +3,7 @@
 ### Changed
 
 - fix(ui): show the same logo on the settings page as in the readme
+- chore(github): let Dependabot check for updates once a month, with small updates together
 
 ## v2.1.10 (2026-12-30)
 
